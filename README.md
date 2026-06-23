@@ -1,27 +1,36 @@
-# ESP32 RFID Access Control
+# ESP32 RFID Machine Access Control
 
-ESP32-based RFID access control system developed to manage authorized cards, control a relay output and display system information using an LCD display and RTC module.
+ESP32-based RFID access control system developed to manage the power supply of a machine through a physical control box attached to the equipment.
 
-The system uses an RFID reader to identify cards, stores authorized UIDs in EEPROM memory and allows the use of a master card to enter administrator mode. In administrator mode, cards can be added or removed from the system. The LCD display shows the machine identification, date, time and access status.
+The project was designed to improve operational safety by allowing only authorized and qualified professionals to enable or disable the machine. Using an RFID master card, the professional can release power to the machine, allowing it to operate normally. If any problem occurs, the professional can block the machine, cutting its operation through the relay control. If someone tries to access the system using an invalid card, the machine remains blocked.
+
+## Project Purpose
+
+The main objective of this project is to increase safety for both workers and the machine itself.
+
+The system works as an authorization module between the operator and the machine power supply. Before the machine can operate, an authorized RFID card must be scanned. This helps prevent unauthorized use, reduces operational risks and allows a trained professional to quickly block the machine if needed.
 
 ## Project Status
 
 This project was developed as part of a technical/academic project using ESP32, RFID, LCD display, RTC module, EEPROM storage and relay control.
 
-The current version contains the main access control logic and code organization, but it has not been recently tested on physical hardware after the latest code adjustments.
+The current version contains the main access control logic and code organization.
+
+This project is a prototype and should not be considered a certified industrial safety system without proper validation, electrical protection, safety standards compliance and professional testing.
 
 ## Features
 
-* RFID-based access control
+* RFID-based machine access control
 * Master card configuration
-* Administrator mode for adding and removing cards
-* EEPROM storage for registered card UIDs
-* Relay control for locking and unlocking
-* LCD 20x4 display for system messages
+* Administrator mode for card management
+* EEPROM storage for authorized RFID cards
+* Relay control to enable or disable the machine power supply
+* LCD 20x4 display for system information
 * RTC DS3231 module for date and time display
-* EEPROM reset using a physical button
 * Access granted and access denied messages
-* Blocking and unlocking status shown on the LCD
+* Machine locked and unlocked status
+* EEPROM reset using a physical button
+* Invalid card detection and automatic blocking
 
 ## Hardware Components
 
@@ -31,9 +40,11 @@ The current version contains the main access control logic and code organization
 * LCD 20x4 with I2C module
 * RTC DS3231 module
 * Relay module
-* Push button for EEPROM reset
+* Physical reset button
 * Jumper wires
-* External load or locking mechanism connected to the relay
+* Power supply
+* Physical enclosure/control box
+* Machine power control interface
 
 ## Technologies and Libraries
 
@@ -58,17 +69,19 @@ The current version contains the main access control logic and code organization
 | Function input      | GPIO 27   |
 | Failure input       | GPIO 26   |
 
-The LCD and RTC modules use I2C communication.
+The LCD display and RTC module use I2C communication.
 
 ## How It Works
 
 When the system starts, it checks whether a master card has already been configured in EEPROM memory.
 
-If no master card is found, the system waits for the first RFID card to be scanned. This card is then stored as the master card and is used to access administrator mode.
+If no master card is configured, the first RFID card scanned is stored as the master card. This card is responsible for entering administrator mode and managing authorized cards.
 
-In normal operation, when a registered card is scanned, the relay output is activated or deactivated, changing the system status between locked and unlocked.
+In normal operation, the system waits for an RFID card to be scanned.
 
-If an unknown card is scanned, the LCD displays an access denied message and the relay remains locked.
+If the scanned card is authorized, the relay changes state and releases or blocks the machine power supply. When the machine is released, it can operate normally. When the machine is blocked, its operation is interrupted.
+
+If an invalid card is scanned, the system denies access, displays an access denied message on the LCD and keeps the machine blocked.
 
 ## Administrator Mode
 
@@ -80,7 +93,15 @@ Inside administrator mode:
 * Scanning an already registered card removes it from EEPROM memory
 * Scanning the master card again exits administrator mode
 
-This allows card management without needing to reprogram the ESP32.
+This allows authorized professionals to manage access cards without needing to reprogram the ESP32.
+
+## Machine Safety Logic
+
+The system was designed to act as a control layer for machine operation.
+
+A qualified professional can use the master card or an authorized card to release the machine for use. If a problem occurs during operation, the system can block the machine by disabling the relay output.
+
+This helps improve safety by preventing unauthorized operation and allowing controlled access to the equipment.
 
 ## EEPROM Storage
 
@@ -90,16 +111,16 @@ The system uses EEPROM memory to store:
 * The master card UID
 * Authorized card UIDs
 
-The EEPROM reset button can be held during startup or operation to erase stored access data and allow the system to be reconfigured.
+The EEPROM reset button can be held to erase stored access data and allow the system to be reconfigured.
 
 ## LCD Display Information
 
 The LCD display shows:
 
-* Project/system name
+* System/project name
 * Machine identification
 * Date and time from the RTC module
-* Lock status
+* Machine lock status
 * Administrator mode status
 * Card added or removed messages
 * Access denied messages
@@ -113,7 +134,8 @@ The LCD display shows:
 5. Use the master card to enter administrator mode.
 6. Scan cards to add or remove them from EEPROM memory.
 7. Scan the master card again to exit administrator mode.
-8. Use registered cards to lock or unlock the system.
+8. Use authorized cards to release or block the machine.
+9. If an invalid card is scanned, the system denies access and keeps the machine blocked.
 
 ## Repository Structure
 
@@ -123,19 +145,10 @@ esp32-rfid-access-control/
 └── README.md
 ```
 
-## Future Improvements
-
-* Add a complete wiring diagram
-* Add photos of the physical prototype
-* Improve LCD screen transitions
-* Add support for 7-byte RFID UIDs
-* Add buzzer feedback for access granted or denied
-* Add status LEDs for operation and failure indication
-* Improve EEPROM management and card storage limits
-* Add documentation for real-world installation
-
 ## About the Project
 
-This project was designed as an access control prototype, combining embedded systems, RFID identification, persistent memory storage, real-time clock information and relay-based output control.
+This project was designed as a machine access control and safety prototype.
 
-It demonstrates practical concepts of hardware integration, digital control, user authentication, embedded programming and system state management.
+It combines embedded systems, RFID authentication, persistent memory storage, real-time clock information, LCD user feedback and relay-based machine power control.
+
+The system demonstrates practical concepts of hardware integration, access authorization, machine control, embedded programming and operational safety.
